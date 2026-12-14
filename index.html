@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06140f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>EXPLORE CATANDUANES — The Happy Island</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ WELCOME ============ -->
+<section id="welcome-screen" class="overlay">
+  <div class="hero-bg"></div>
+  <div class="weave" aria-hidden="true"></div>
+  <canvas id="fireflies"></canvas>
+  <div class="float-field" id="float-field" aria-hidden="true"></div>
+  <div class="welcome-inner">
+    <p class="bikol" id="cover-bikol">Marhay na aldaw!</p>
+    <p class="eyebrow">Bicol Region · Philippines</p>
+    <h1>EXPLORE <span>CATANDUANES</span></h1>
+    <p class="lead">Your pocket guide to <b>The Happy Island</b> — surf-kissed beaches, rolling Pacific hills, hidden waterfalls and abaca-woven heritage.</p>
+    <div class="pills">
+      <span class="pill"><i data-lucide="map-pin"></i> Smart GPS</span>
+      <span class="pill"><i data-lucide="bus"></i> Live Transit</span>
+      <span class="pill"><i data-lucide="ticket"></i> Direct Booking</span>
+      <span class="pill"><i data-lucide="mountain"></i> <span id="pill-spots">30 Spots</span></span>
+    </div>
+    <button id="start-btn" class="btn-gold">Start Exploring <i data-lucide="arrow-up-right"></i></button>
+    <p class="cover-tip" id="cover-tip"></p>
+  </div>
+  <div class="scroll-hint"><i data-lucide="chevrons-up"></i></div>
+</section>
+
+<!-- ============ APP ============ -->
+<div id="app-shell">
+  <div class="app-bg"></div>
+  <header>
+    <button id="brand" class="brand" aria-label="Back to welcome">
+      <span class="logo"><i data-lucide="compass"></i></span>
+      <span class="brand-text"><b>EXPLORE CATANDUANES</b><small id="greeting">Welcome, traveler</small></span>
+    </button>
+    <div class="head-right">
+      <button id="weather" class="weather" type="button" aria-label="Current weather at your location" title="Tap to refresh"><span id="w-ico" aria-hidden="true">🌤️</span><b id="w-temp">--°C</b><span class="w-desc" id="w-desc">&nbsp;Checking…</span></button>
+      <button id="menu-btn" class="menu-btn" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+    <nav id="menu-dropdown" class="glass dropdown" aria-hidden="true">
+      <button data-page="0"><i data-lucide="compass"></i> Discover</button>
+      <button data-page="1"><i data-lucide="map"></i> GPS Guide</button>
+      <button data-page="2"><i data-lucide="bus"></i> Transit</button>
+      <button data-page="3"><i data-lucide="ticket"></i> Book</button>
+      <button data-page="4"><i data-lucide="book-open"></i> Culture</button>
+      <hr>
+      <button id="menu-passport"><i data-lucide="stamp"></i> Island Passport</button>
+      <button id="menu-planner"><i data-lucide="calendar-days"></i> Trip Planner</button>
+      <button id="menu-play"><i data-lucide="gamepad-2"></i> Play &amp; Learn</button>
+      <button id="menu-install" class="hidden"><i data-lucide="download"></i> Install app</button>
+      <hr>
+      <button id="menu-settings"><i data-lucide="palette"></i> Settings &amp; Themes</button>
+    </nav>
+  </header>
+
+  <main id="viewport">
+    <div id="pages-track">
+
+      <!-- PAGE 0 : DISCOVER -->
+      <section class="page" data-index="0"><div class="page-scroll">
+        <div class="container">
+          <div class="page-head">
+            <p class="hello" id="hello-line"></p>
+            <h2>Discover the Island</h2>
+            <p class="muted">Every must-see spot in Catanduanes — tap a card for the story, tap <b>Go</b> for the route.</p>
+          </div>
+
+          <button id="sotd" class="sotd glass" aria-label="Spot of the day"></button>
+
+          <div class="quick">
+            <button id="qa-passport" class="quick-btn glass"><span>🛂</span><b>Passport</b><small id="qa-pp">0/30</small></button>
+            <button id="qa-planner" class="quick-btn glass"><span>🗓️</span><b>Trip Planner</b><small id="qa-pl">0 saved</small></button>
+            <button id="qa-play" class="quick-btn glass"><span>🎮</span><b>Play &amp; Learn</b><small>Earn badges</small></button>
+          </div>
+
+          <div class="stats">
+            <div class="stat glass"><i data-lucide="map-pinned"></i><b id="stat-total">0</b><small>Spots</small></div>
+            <div class="stat glass"><i data-lucide="stamp"></i><b id="stat-stamps">0</b><small>Stamps</small></div>
+            <div class="stat glass"><i data-lucide="heart"></i><b id="stat-favs">0</b><small>Saved</small></div>
+            <button id="surprise-btn" class="stat glass surprise"><i data-lucide="dices"></i><b>Surprise</b><small>Me!</small></button>
+          </div>
+
+          <div class="filter-row">
+            <div class="search glass"><i data-lucide="search"></i>
+              <input id="search" type="search" placeholder="Search spots…">
+            </div>
+            <select id="town-filter" class="town-select glass" aria-label="Filter by municipality"></select>
+          </div>
+          <div id="category-pills" class="chips"></div>
+          <div class="list-head">
+            <div id="spot-count" class="muted small"></div>
+            <label class="sort-wrap"><span class="muted small">Sort</span>
+              <select id="sort-select" class="sort-select glass" aria-label="Sort spots">
+                <option value="default">Island order</option>
+                <option value="near">Nearest first</option>
+                <option value="budget">Lowest budget</option>
+                <option value="az">A – Z</option>
+              </select></label>
+          </div>
+          <div id="spot-grid" class="grid"></div>
+          <div id="empty" class="glass empty hidden"><i data-lucide="telescope"></i><p>No spots match — try another word.</p></div>
+        </div>
+      </div></section>
+
+      <!-- PAGE 1 : GPS -->
+      <section class="page" data-index="1"><div class="page-scroll">
+        <div class="container">
+          <div class="page-head">
+            <h2>Island GPS Guide</h2>
+            <p class="muted">Live map of every spot. Pick a destination and we draw the road route.</p>
+          </div>
+          <div class="gps-layout">
+            <div class="map-wrap glass">
+              <div id="real-map"></div>
+              <div id="map-legend" class="map-legend"></div>
+              <button id="gps-btn" class="btn-gold floating"><i data-lucide="locate-fixed"></i> Use My GPS</button>
+            </div>
+            <aside class="route-panel glass">
+              <div class="rp-title"><i data-lucide="route"></i> Route</div>
+              <div class="rp-line"><span class="dot a"></span><div><small>From</small><b id="rp-from">Virac Town Center</b></div></div>
+              <div class="rp-line"><span class="dot b"></span><div><small>To</small><b id="rp-to">Pick a destination</b></div></div>
+              <div class="rp-stats">
+                <div><i data-lucide="ruler"></i><b id="rp-dist">— km</b><small>Distance</small></div>
+                <div><i data-lucide="timer"></i><b id="rp-time">— min</b><small>Drive time</small></div>
+              </div>
+              <p id="gps-status" class="muted small">Tip: allow location access for live tracking.</p>
+              <label class="field"><span>Destination</span>
+                <select id="dest-select"></select></label>
+              <div class="rp-actions">
+                <button id="route-btn" class="btn-gold wide"><i data-lucide="navigation"></i> Calculate Route</button>
+                <button id="book-from-map" class="btn-ghost wide"><i data-lucide="ticket"></i> Book Experiences</button>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div></section>
+
+      <!-- PAGE 2 : TRANSIT -->
+      <section class="page" data-index="2"><div class="page-scroll">
+        <div class="container">
+          <div class="page-head">
+            <h2>Live Departure Board</h2>
+            <p class="muted">Local rides across the island — updated every few seconds. <span class="live"><i></i>LIVE</span></p>
+          </div>
+          <div id="transit-pills" class="chips"></div>
+          <div id="board" class="board glass"></div>
+          <p class="muted small center">Schedules are illustrative — always confirm with the terminal or driver.</p>
+        </div>
+      </div></section>
+
+      <!-- PAGE 3 : BOOK -->
+      <section class="page" data-index="3"><div class="page-scroll">
+        <div class="container">
+          <div class="page-head">
+            <h2>Book Direct</h2>
+            <p class="muted">Local guides, lessons and stays — straight from the island, no middleman.</p>
+          </div>
+          <div id="book-grid" class="grid"></div>
+        </div>
+      </div></section>
+
+      <!-- PAGE 4 : CULTURE -->
+      <section class="page" data-index="4"><div class="page-scroll">
+        <div class="container">
+          <div class="page-head">
+            <h2>Culture &amp; Customs</h2>
+            <p class="muted">Know the island before you land.</p>
+          </div>
+          <div class="grid">
+            <article class="glass phrase-card" id="phrase-card">
+              <span class="badge">Local Phrase of the Day</span>
+              <h3 id="phrase-text">Marhay na aldaw!</h3>
+              <p id="phrase-meaning" class="phrase-meaning">Good day!</p>
+              <p id="phrase-say" class="muted small"></p>
+              <button id="phrase-btn" class="btn-gold"><i data-lucide="refresh-cw"></i> Next phrase</button>
+            </article>
+            <div id="culture-grid" class="contents"></div>
+          </div>
+        </div>
+      </div></section>
+
+    </div>
+  </main>
+
+  <nav id="bottom-nav" class="glass" aria-label="Main">
+    <span id="nav-pill"></span>
+    <button class="nav-btn active" data-page="0"><i data-lucide="compass"></i><span>Discover</span></button>
+    <button class="nav-btn" data-page="1"><i data-lucide="map"></i><span>GPS</span></button>
+    <button class="nav-btn" data-page="2"><i data-lucide="bus"></i><span>Transit</span></button>
+    <button class="nav-btn" data-page="3"><i data-lucide="ticket"></i><span>Book</span></button>
+    <button class="nav-btn" data-page="4"><i data-lucide="book-open"></i><span>Culture</span></button>
+  </nav>
+</div>
+
+<!-- ============ SPOT DETAIL MODAL ============ -->
+<div id="spot-modal" class="modal" aria-hidden="true">
+  <div class="modal-card glass spot-detail">
+    <button class="modal-close" data-close aria-label="Close"><i data-lucide="x"></i></button>
+    <div id="spot-hero" class="spot-hero"></div>
+    <div class="spot-body">
+      <span id="spot-cat" class="badge"></span>
+      <h3 id="spot-name"></h3>
+      <p id="spot-town" class="muted"></p>
+      <p id="spot-desc"></p>
+      <div class="spot-facts">
+        <div class="fact"><small>1-day budget</small><b id="spot-budget">—</b></div>
+        <div class="fact"><small>Municipality</small><b id="spot-muni">—</b></div>
+        <div class="fact wide-fact"><small id="spot-dist-label">From Virac Town Center</small><b id="spot-dist">—</b></div>
+        <div class="fact wide-fact"><small>Coordinates</small><b id="spot-coords">—</b></div>
+      </div>
+      <ul id="spot-tips" class="tips"></ul>
+      <div class="modal-actions">
+        <button id="spot-fav" class="btn-ghost"><i data-lucide="heart"></i> Save</button>
+        <button id="spot-go" class="btn-gold"><i data-lucide="navigation"></i> Go</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ BOOKING MODAL ============ -->
+<div id="book-modal" class="modal" aria-hidden="true">
+  <div class="modal-card glass">
+    <button class="modal-close" data-close aria-label="Close"><i data-lucide="x"></i></button>
+    <div id="book-form-view">
+      <span class="badge" id="bk-badge">Booking</span>
+      <h3 id="bk-title"></h3>
+      <p class="muted" id="bk-sub"></p>
+      <label class="field"><span id="bk-date-label">Date</span><input id="bk-date" type="date"></label>
+      <label class="field"><span id="bk-guest-label">Guests</span>
+        <div class="stepper">
+          <button type="button" id="bk-minus" aria-label="Fewer">−</button>
+          <b id="bk-guests">2</b>
+          <button type="button" id="bk-plus" aria-label="More">+</button>
+        </div></label>
+      <div class="total"><span>Total</span><b id="bk-total">₱0</b></div>
+      <p id="bk-error" class="error"></p>
+      <button id="bk-confirm" class="btn-gold wide">Confirm Reservation</button>
+    </div>
+    <div id="book-done-view" class="hidden center">
+      <div class="check"><i data-lucide="check"></i></div>
+      <h3>Reservation Confirmed!</h3>
+      <p class="muted" id="bk-summary"></p>
+      <div class="ref"><small>Reference code</small><b id="bk-ref">—</b></div>
+      <button class="btn-gold wide" data-close>Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ PASSPORT MODAL ============ -->
+<div id="passport-modal" class="modal" aria-hidden="true">
+  <div class="modal-card glass passport-card">
+    <button class="modal-close" data-close aria-label="Close"><i data-lucide="x"></i></button>
+    <span class="badge">🛂 Island Passport</span>
+    <div class="pp-top">
+      <div class="pp-ring" id="pp-ring"></div>
+      <div>
+        <h3 id="pp-name">Island Explorer</h3>
+        <p class="muted small" id="pp-sub">0 of 30 spots explored</p>
+        <button id="pp-share" class="btn-gold"><i data-lucide="share-2"></i> Share passport</button>
+      </div>
+    </div>
+    <h4>Stamps</h4>
+    <p class="muted small">Press <b>Go</b> on a spot to collect its stamp. Tap a stamp to open the spot.</p>
+    <div id="pp-stamps" class="stamp-grid"></div>
+    <h4>Achievements <span id="pp-ach-count" class="muted small"></span></h4>
+    <div id="pp-ach" class="ach-list"></div>
+  </div>
+</div>
+
+<!-- ============ TRIP PLANNER MODAL ============ -->
+<div id="planner-modal" class="modal" aria-hidden="true">
+  <div class="modal-card glass planner-card">
+    <button class="modal-close" data-close aria-label="Close"><i data-lucide="x"></i></button>
+    <span class="badge">🗓️ Trip Planner</span>
+    <h3>Your island itinerary</h3>
+    <p class="muted small">Built from the spots you saved with ❤️. Nearby spots are grouped into the same day.</p>
+    <div class="pl-ctl"><span>Stops per day</span>
+      <div class="stepper"><button type="button" id="pl-minus" aria-label="Fewer">−</button><b id="pl-per">3</b><button type="button" id="pl-plus" aria-label="More">+</button></div>
+    </div>
+    <div id="pl-summary" class="pl-summary"></div>
+    <div id="pl-days"></div>
+    <p class="muted small pl-note">Budget estimate: each day uses the highest 1-day budget among its stops, since the budgets are per day. Distances are straight-line estimates.</p>
+    <div class="modal-actions">
+      <button id="pl-copy" class="btn-ghost"><i data-lucide="copy"></i> Copy itinerary</button>
+      <button id="pl-browse" class="btn-gold"><i data-lucide="compass"></i> Browse spots</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ QUIZ / GAMES MODAL ============ -->
+<div id="quiz-modal" class="modal" aria-hidden="true">
+  <div class="modal-card glass quiz-card">
+    <button class="modal-close" data-close aria-label="Close"><i data-lucide="x"></i></button>
+    <div id="quiz-menu">
+      <span class="badge">🎮 Play &amp; Learn</span>
+      <h3>Pick a game</h3>
+      <button class="game-tile" data-game="spots"><span>🧭</span><div><b>Guess the Spot</b><small>Match the description to the place</small></div></button>
+      <button class="game-tile" data-game="phrases"><span>💬</span><div><b>Bicol Phrases</b><small>Test the phrases from the Culture page</small></div></button>
+      <p class="muted small" id="quiz-best"></p>
+    </div>
+    <div id="quiz-play" class="hidden">
+      <div class="quiz-top"><span id="quiz-q">Question 1/5</span><span id="quiz-score">Score 0</span></div>
+      <div class="sc-bar"><i id="quiz-fill"></i></div>
+      <p id="quiz-prompt" class="quiz-prompt"></p>
+      <p id="quiz-clue" class="muted small"></p>
+      <div id="quiz-opts" class="quiz-opts"></div>
+      <button id="quiz-next" class="btn-gold wide hidden">Next</button>
+    </div>
+    <div id="quiz-end" class="hidden center">
+      <div class="quiz-emoji" id="quiz-emoji">🏆</div>
+      <h3 id="quiz-title"></h3>
+      <p id="quiz-result" class="muted"></p>
+      <div class="modal-actions">
+        <button id="quiz-again" class="btn-ghost">Play again</button>
+        <button id="quiz-menu-btn" class="btn-gold">Other game</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SETTINGS MODAL (themes) ============ -->
+<div id="settings-modal" class="modal" aria-hidden="true">
+  <div class="modal-card glass settings-card">
+    <button class="modal-close" data-close aria-label="Close"><i data-lucide="x"></i></button>
+    <span class="badge">⚙️ Settings</span>
+    <h3>Choose your theme</h3>
+    <p class="muted small">Pick a look for the whole app. Your choice is saved on this device.</p>
+    <div id="theme-grid" class="theme-grid"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status"></div>
+<canvas id="confetti"></canvas>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

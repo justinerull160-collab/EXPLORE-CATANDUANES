@@ -1,0 +1,32 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Serve website",
+            "type": "process",
+            "command": "node",
+            "args": [
+                "server/web-server.js"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}/website-main"
+            },
+            "isBackground": true,
+            "problemMatcher": {
+                "pattern": [
+                    {
+                        "regexp": ".",
+                        "file": 1,
+                        "location": 1,
+                        "message": 2
+                    }
+                ],
+                "background": {
+                    "activeOnStart": true,
+                    "beginsPattern": ".*",
+                    "endsPattern": "Explore Catanduanes is (already )?running"
+                }
+            }
+        }
+    ]
+}

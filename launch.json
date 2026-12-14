@@ -1,0 +1,27 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "pwa-msedge",
+            "request": "launch",
+            "name": "Run website in Edge",
+            "url": "http://127.0.0.1:8080/",
+            "webRoot": "${workspaceFolder}/website-main",
+            "runtimeExecutable": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+            "port": 9222,
+            "timeout": 30000,
+            "preLaunchTask": "Serve website"
+        },
+        {
+            "type": "chrome",
+            "request": "launch",
+            "name": "Run website in Brave",
+            "url": "http://127.0.0.1:8080/",
+            "webRoot": "${workspaceFolder}/website-main",
+            "runtimeExecutable": "C:\\Users\\justi\\AppData\\Local\\BraveSoftware\\Brave-Browser\\Application\\brave.exe",
+            "port": 9223,
+            "timeout": 30000,
+            "preLaunchTask": "Serve website"
+        }
+    ]
+}
